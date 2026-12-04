@@ -68,3 +68,12 @@ progress { width: 100%; height: 12px; margin-top: 13px; }
 .rotation-previews { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
 .rotation-previews figure { margin: 0; text-align: center; }
 .rotation-previews img { width: 135px; height: 110px; object-fit: contain; border: 1px solid #d2dfdb; background: #f3faf7; border-radius: 4px; }
+
+
+.text-entry { display: grid; gap: 6px; }
+#text-editor { display: block; width: 100%; min-height: 132px; resize: vertical; padding: 9px; border: 1px solid #a9bdb7; border-radius: 7px; color: inherit; background: #fff; font: inherit; tab-size: 4; }
+#text-editor:focus-visible { outline: 2px solid #167e68; outline-offset: 1px; }
+.text-entry.active #text-editor { border-color: #086751; background: #effaf5; }
+.text-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+#text-count { margin-left: auto; color: #45625b; }
+#text-file { margin: 0; }

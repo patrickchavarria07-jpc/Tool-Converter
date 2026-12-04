@@ -8,10 +8,11 @@
   },
   "scripts": {
     "start": "node scripts/run-electron.cjs",
-    "test": "node --test test/files.test.cjs test/image-limits.test.cjs test/organization.test.cjs && node scripts/run-electron.cjs --smoke-test",
+    "test": "node --test test/files.test.cjs test/image-limits.test.cjs test/organization.test.cjs test/text-document.test.cjs && node scripts/run-electron.cjs --smoke-test",
     "setup": "node node_modules/electron/install.js"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
     "docx": "9.16.2",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438"

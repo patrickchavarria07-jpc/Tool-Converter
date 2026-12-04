@@ -2,13 +2,18 @@ import { ConversionError, convertPdf } from '/conversion/pdf-to-word.mjs';
 
 import { initImageTools } from '/ui/image-tools.mjs';
 import { initOrganizationTools } from '/ui/pdf-organization.mjs';
+import { initTextTool } from '/ui/text-tool.mjs';
 
 const tools = [...document.querySelectorAll('[data-tool]')];
 function lockToolSelector(busy) {
   for (const button of tools) button.disabled = busy;
 }
+const textTool = initTextTool(lockToolSelector);
 for (const button of tools) {
-  button.onclick = () => {
+  button.onclick = async () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    const previous = tools.find(tool => tool.getAttribute('aria-pressed') === 'true');
+    if (previous?.dataset.tool === 'text' && !await textTool.canLeave()) return;
     for (const tool of tools) {
       const selected = tool === button;
       tool.setAttribute('aria-pressed', selected);

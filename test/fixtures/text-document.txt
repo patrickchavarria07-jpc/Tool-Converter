@@ -1,0 +1,5 @@
+Café in the morning
+Greek Ω and Cyrillic Ж
+
+	Indented sample paragraph.
+This line contains <plain text> & punctuation.

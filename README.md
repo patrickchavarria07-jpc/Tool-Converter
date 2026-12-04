@@ -1,6 +1,6 @@
 # Local Document Converter
 
-Convert PDFs to Word, combine JPG and PNG images into a PDF, export PDF pages as PNG or JPG, or organize PDFs by merging, extracting, splitting, and rotating pages. PDF.js, pdf-lib, docx, and their runtime resources are installed with the project. Conversion takes place on your computer.
+Convert PDFs to Word, combine JPG and PNG images into a PDF, export PDF pages as PNG or JPG, or organize PDFs by merging, extracting, splitting, and rotating pages. Text to Document saves editable Word documents and searchable PDFs from plain text. PDF.js, pdf-lib, docx, and their runtime resources are installed with the project. Conversion takes place on your computer.
 
 ## 1. Install the tools
 
@@ -76,9 +76,20 @@ PDF changes can invalidate digital signatures. Keep your original files. The org
 Each input PDF can be up to 25 MB and 500 pages. Merge accepts up to 20 PDFs, 100 MB, and 500 pages in total. A generated PDF is limited to 256 MiB. For replacement of an existing output, the app asks for confirmation. Choose a local NTFS folder for safe file publication.
 
 
+## Text to Document
+
+1. Open **Text to Document**. Type or paste into **Plain text**, use **Load TXT**, or drop one `.txt` file on the editor. The filename and character count appear below it. You can edit loaded text before exporting. **Clear** asks for confirmation whenever the editor contains text.
+2. Choose **Word (.docx)** or **PDF (.pdf)**. Set A4 or Letter, portrait or landscape, Normal (1 inch) or Narrow (½ inch) margins, 10–18 pt font size, left/center/right alignment, and single or 1.5 line spacing.
+3. Click **Export**, choose a location in the Windows save dialog, and then use **Open Output Folder**. Exports contain plain text and your chosen formatting. The editor keeps text only in memory and asks before switching tools or closing the app when unexported text would be discarded.
+
+TXT loading supports UTF-8 with or without a BOM, plus UTF-16 little- and big-endian files with a BOM. If the app reports an encoding error, open the source in a text editor that reads it correctly and save a new UTF-8 copy. Limits are **400 KB for a TXT file**, **100,000 UTF-16 units and 4,000 lines** in the editor, and **500 generated PDF pages**. The counter displays Unicode code points. The app normalizes line endings and expands tabs to four-column stops. PDF export also composes canonically equivalent Unicode sequences, such as a letter followed by a combining accent, where possible.
+
+Both formats use Noto Sans Regular. PDF embeds the font using the small fontkit adapter required by pdf-lib. Word references the family name and may substitute another font if Noto Sans is absent. For the closest appearance, install the included TTF in Windows before opening the DOCX. Noto Sans primarily covers Latin, Greek, Cyrillic, and common symbols. If an export lists unsupported code points, remove or replace those characters, then export again. [Noto Sans font and SIL Open Font License](assets/fonts/OFL-NotoSans.txt) · [pdf-lib custom-font support](https://github.com/Hopding/pdf-lib#embed-font-and-measure-text)
+
+
 ## 4. Test safely with the sample files
 
-Run `npm test` for the automated file-safety and Electron conversion tests. The tests use synthetic PDFs, verify editable text, media and table markup inside the DOCX, and exercise errors and repeated conversions. The tests also check image ordering, output PDF sizes and pixels, transparency, orientation, DPI, ranges, safety limits, and partial page exports. The PDF organization tests verify order, page sizes, relative rotation, preserved content streams, extractable text, collisions, and partial splits. The UI automation uses simulated responses from the Windows dialogs and Explorer. The checks inspect the output file structure. Visual accuracy requires opening the DOCX in Word.
+Run `npm test` for the automated file-safety and Electron conversion tests. The tests use synthetic PDFs, verify editable text, media and table markup inside the DOCX, and exercise errors and repeated conversions. The tests also check image ordering, output PDF sizes and pixels, transparency, orientation, DPI, ranges, safety limits, and partial page exports. The PDF organization tests verify order, page sizes, relative rotation, preserved content streams, extractable text, collisions, and partial splits. Text tests also cover encoding, editable DOCX, embedded PDF fonts, text extraction, wrapping, pagination, unsaved-text prompts, and safe file replacement. The UI automation uses simulated responses from the Windows dialogs and Explorer. The checks inspect the output file structure. Visual accuracy requires opening the DOCX in Word.
 
 Use the files in `test/fixtures` for these manual checks.
 
@@ -109,7 +120,17 @@ To recreate the included sample PDFs, run `node test/fixtures.cjs` and `node tes
 - **Regression.** In the same window, convert `text.pdf` to Word, combine the sample JPG and PNG into a PDF, and export one page from that PDF to an image.
 
 
+### Manual Windows checklist for Text to Document
+
+- **Word.** Load or drop `test/fixtures/text-document.txt`. Edit the text and export a DOCX. Open it in Word, select and edit a paragraph, and check blank lines, indentation, margins, and line spacing. For a long unbroken string, check that Word wraps it and moves onto additional pages. If Word substitutes the font, install `assets/fonts/NotoSans-Regular.ttf` and reopen the output.
+- **PDF.** Paste a long paragraph, a long unbroken string, and enough lines to span multiple pages. Export PDF with Narrow margins and landscape orientation. Check that text stays inside the margins, page breaks occur normally, and you can search, select, and copy Café, Ω, and Ж.
+- **Files and warnings.** Try a TXT filename such as `Note José 学校.txt` and save to a Unicode filename. Try an emoji and check for a clear unsupported-character error. Edit an unexported draft, then try Clear, another tool, and the window’s close button. Check that choosing **Keep Editing** retains the text.
+- **Offline and regression.** After setup, close the app, turn off Wi-Fi, and unplug Ethernet if connected. Relaunch and export both formats. In the same window, try PDF → Word, Images → PDF, PDF → Images, merge, extract/split, and rotate with the existing samples. Reconnect when finished.
+
+
 ## Known limitations
+
+- Text to Document uses one Noto Sans font. Many scripts and emoji fall outside its coverage. Word substitutes the font when necessary, and Word and PDF may wrap or paginate differently.
 
 - Merge, extract, and split copy pages and their resources with pdf-lib. The output keeps text and vector page content. Document-level features such as forms, bookmarks, named destinations, attachments, layers, page labels, and accessibility structure may be lost or changed. Page-level links and annotations may survive copying with broken destinations or missing document context. [pdf-lib page-copy API](https://pdf-lib.js.org/docs/api/classes/pdfdocument#copypages)
 - Rotation edits the existing page rotation metadata and saves a new copy. Preview thumbnails show up to three affected pages and omit annotations. Complex interactive features and digital signatures can be affected by rewriting the PDF. Feature warnings cover common PDF structures when detected.
@@ -130,6 +151,7 @@ Send the step you were on, the exact on-screen error, and whether the same thing
 
 | Folder | What it contains |
 | --- | --- |
+| `assets/fonts/` | Noto Sans Regular and its redistribution license |
 | `reference/` | The original supplied JavaScript files |
 | `src/ui/` | The desktop screen and controls |
 | `src/conversion/` | Conversion modules, workers, and the adapted PDF-to-Word layout reconstruction |

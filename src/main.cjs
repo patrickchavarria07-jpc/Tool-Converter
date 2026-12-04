@@ -5,6 +5,7 @@ const { readPdf, outputState, saveDocx, checkDocx, sameVersion, UserError } = re
 const { scheme, origin, home, serveAssets } = require('./assets.cjs');
 const { registerImageJobs } = require('./image-jobs.cjs');
 const { registerOrganizationJobs } = require('./pdf-organization-jobs.cjs');
+const { registerTextJobs } = require('./text-document-jobs.cjs');
 
 const smoke = process.argv.includes('--smoke-test');
 if (smoke || process.env.LOCAL_CONVERTER_TEST_PROFILE === '1') {
@@ -21,11 +22,15 @@ let window;
 let job;
 let pending = false;
 
+function isAppSender(event) {
+  const frame = event.senderFrame;
+  return !!window && event.sender === window.webContents &&
+    frame === window.webContents.mainFrame && frame?.url === home;
+}
+
 function endpoint(channel, fallback, action) {
   ipcMain.handle(channel, async (event, ...args) => {
-    const frame = event.senderFrame;
-    if (!window || event.sender !== window.webContents ||
-        frame !== window.webContents.mainFrame || frame.url !== home) {
+    if (!isAppSender(event)) {
       return { error: 'This request did not come from the app window.' };
     }
     if (args.length !== action.length) return { error: 'Invalid request.' };
@@ -150,6 +155,7 @@ endpoint('open-folder', 'Could not open the output folder.', async id => {
 
 const imageJobs = registerImageJobs(endpoint, () => window, checkIdle);
 registerOrganizationJobs(endpoint, () => window, checkIdle);
+const textJobs = registerTextJobs(endpoint, () => window, checkIdle, isAppSender);
 
 async function start() {
   const local = session.fromPartition('local-converter');
@@ -183,6 +189,7 @@ async function start() {
   window.webContents.on('will-frame-navigate', event => event.preventDefault());
   window.webContents.on('will-redirect', event => event.preventDefault());
   window.webContents.on('render-process-gone', () => {
+    textJobs.reset();
     if (!smoke) {
       job = undefined;
       void imageJobs.resetAfterCrash();
@@ -190,7 +197,7 @@ async function start() {
     }
   });
   window.on('close', event => {
-    if ((pending || imageJobs.busy()) && !smoke) event.preventDefault();
+    if (((pending || imageJobs.busy()) && !smoke) || !textJobs.confirmClose()) event.preventDefault();
   });
   window.on('closed', () => { window = undefined; });
   if (smoke) {

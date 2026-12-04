@@ -18,6 +18,7 @@
         <button type="button" data-tool="merge" aria-controls="tool-merge" aria-pressed="false">Merge PDFs</button>
         <button type="button" data-tool="extract" aria-controls="tool-extract" aria-pressed="false">Split / Extract PDF</button>
         <button type="button" data-tool="rotate" aria-controls="tool-rotate" aria-pressed="false">Rotate PDF</button>
+        <button type="button" data-tool="text" aria-controls="tool-text" aria-pressed="false">Text to Document</button>
       </nav>
       <h1 id="tool-heading">PDF → Word</h1>
     </header>
@@ -201,6 +202,76 @@
       <p data-role="status" class="tool-status" role="status"></p>
       <p data-role="output" class="option-note" hidden></p>
     </template>
+    <section id="tool-text" class="card" aria-label="Text to Document settings" hidden>
+      <div id="text-drop" class="text-entry">
+        <label for="text-editor"><strong>Plain text</strong></label>
+        <textarea id="text-editor" rows="7" spellcheck="false" autocomplete="off" aria-describedby="text-count text-file" placeholder="Type or paste text, or drop a TXT file here."></textarea>
+        <div class="text-controls">
+          <button id="text-browse" type="button">Load TXT</button>
+          <button id="text-clear" type="button" disabled>Clear</button>
+          <span id="text-count">0 characters</span>
+        </div>
+        <p id="text-file" class="option-note" hidden></p>
+      </div>
+      <fieldset id="text-options" class="options">
+        <legend>Document setup</legend>
+        <label>Output format
+          <select id="text-format">
+            <option value="docx">Word (.docx)</option>
+            <option value="pdf">PDF (.pdf)</option>
+          </select>
+        </label>
+        <label>Paper size
+          <select id="text-paper">
+            <option value="a4">A4</option>
+            <option value="letter">Letter</option>
+          </select>
+        </label>
+        <label>Orientation
+          <select id="text-orientation">
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </label>
+        <label>Margins
+          <select id="text-margin">
+            <option value="normal">Normal (1 inch)</option>
+            <option value="narrow">Narrow (½ inch)</option>
+          </select>
+        </label>
+        <label>Font size
+          <select id="text-size">
+            <option value="10">10 pt</option>
+            <option value="11">11 pt</option>
+            <option value="12" selected>12 pt</option>
+            <option value="14">14 pt</option>
+            <option value="16">16 pt</option>
+            <option value="18">18 pt</option>
+          </select>
+        </label>
+        <label>Alignment
+          <select id="text-alignment">
+            <option value="left">Left</option>
+            <option value="center">Center</option>
+            <option value="right">Right</option>
+          </select>
+        </label>
+        <label>Line spacing
+          <select id="text-spacing">
+            <option value="1">Single</option>
+            <option value="1.5">1.5 lines</option>
+          </select>
+        </label>
+      </fieldset>
+      <p class="option-note">Noto Sans covers mainly Latin, Greek, Cyrillic, and common symbols. Word may substitute the font if Noto Sans is missing.</p>
+      <div class="actions">
+        <button id="text-export" class="primary" type="button">Export</button>
+        <button id="text-open" type="button" hidden>Open Output Folder</button>
+      </div>
+      <progress id="text-progress" aria-label="Text export progress" hidden></progress>
+      <p id="text-status" class="tool-status" role="status">Type or paste text, or load a TXT file up to 400 KB.</p>
+      <p id="text-output" class="option-note" hidden></p>
+    </section>
   </main>
 </body>
 </html>

@@ -5,6 +5,7 @@ const dropTargets = [
   ['#drop', 'drop-pdf', false],
   ['#image-drop', 'images-drop', true],
   ['#page-drop', 'pages-drop', false],
+  ['#text-drop', 'text-drop', false],
   ['#org-drop-merge', 'organize-drop', true, 'merge'],
   ['#org-drop-extract', 'organize-drop', false, 'extract'],
   ['#org-drop-rotate', 'organize-drop', false, 'rotate'],
@@ -32,7 +33,8 @@ window.addEventListener('drop', async event => {
     } else if (!multiple && files.length === 1) {
       result = await ipcRenderer.invoke(channel, webUtils.getPathForFile(files[0]));
     } else {
-      result = { error: multiple ? 'Drop between 1 and 50 images.' : 'Drop one PDF at a time.' };
+      result = { error: multiple ? 'Drop between 1 and 50 images.'
+        : selector === '#text-drop' ? 'Drop one TXT file at a time.' : 'Drop one PDF at a time.' };
     }
   } catch {
     result = { error: 'The dropped files could not be selected.' };
@@ -91,4 +93,14 @@ contextBridge.exposeInMainWorld('pdfOrganization', {
   onProgress: callback => {
     ipcRenderer.on('organize-progress', (_event, progress) => callback(progress));
   },
+});
+
+
+contextBridge.exposeInMainWorld('textDocuments', {
+  browse: () => ipcRenderer.invoke('text-browse'),
+  markDraft: dirty => ipcRenderer.send('text-draft-state', dirty),
+  confirmDiscard: reason => ipcRenderer.invoke('text-confirm-discard', reason),
+  exportDocument: (id, text, options) => ipcRenderer.invoke('text-export', id, text, options),
+  openFolder: id => ipcRenderer.invoke('text-open-output', id),
+  onDrop: handler => { dropHandlers.set('#text-drop', handler); },
 });
