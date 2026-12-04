@@ -1,0 +1,23 @@
+{
+  "name": "local-document-converter",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/main.cjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node scripts/run-electron.cjs",
+    "test": "node --test test/files.test.cjs test/image-limits.test.cjs test/organization.test.cjs && node scripts/run-electron.cjs --smoke-test",
+    "setup": "node node_modules/electron/install.js"
+  },
+  "dependencies": {
+    "docx": "9.16.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "jszip": "3.10.1"
+  }
+}

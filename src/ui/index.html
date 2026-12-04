@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Document Converter</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="app-name">Local Document Converter</p>
+      <nav class="tools" aria-label="Conversion tools">
+        <button type="button" data-tool="word" aria-controls="tool-word" aria-pressed="true">PDF → Word</button>
+        <button type="button" data-tool="pack" aria-controls="tool-pack" aria-pressed="false">Images → PDF</button>
+        <button type="button" data-tool="pages" aria-controls="tool-pages" aria-pressed="false">PDF → Images</button>
+        <button type="button" data-tool="merge" aria-controls="tool-merge" aria-pressed="false">Merge PDFs</button>
+        <button type="button" data-tool="extract" aria-controls="tool-extract" aria-pressed="false">Split / Extract PDF</button>
+        <button type="button" data-tool="rotate" aria-controls="tool-rotate" aria-pressed="false">Rotate PDF</button>
+      </nav>
+      <h1 id="tool-heading">PDF → Word</h1>
+    </header>
+    <div id="tool-word">
+    <section class="card" aria-label="Conversion settings">
+      <div id="drop" class="drop">
+        <strong>Drop a PDF here</strong>
+        <p>One PDF at a time · Up to 25 MB</p>
+        <button id="browse" type="button">Browse PDF</button>
+      </div>
+      <div class="detail">
+        <div class="detail-text">
+          <strong>Selected PDF</strong>
+          <span id="input">No PDF selected</span>
+        </div>
+        <button id="clear" type="button" disabled>Clear</button>
+      </div>
+      <div class="detail">
+        <div class="detail-text">
+          <strong>Save Word document</strong>
+          <span id="destination">No output location chosen</span>
+        </div>
+        <button id="choose" type="button" disabled>Choose location</button>
+      </div>
+      <div class="actions">
+        <button id="convert" class="primary" type="button" disabled>Convert</button>
+        <button id="open" type="button" hidden>Open Output Folder</button>
+      </div>
+      <progress id="progress" aria-label="Conversion progress" hidden></progress>
+      <p id="status" role="status" aria-live="polite">Choose a PDF to get started.</p>
+      <ul id="warnings" aria-label="Conversion warnings" hidden></ul>
+    </section>
+    <p class="note">PDF-to-Word conversion may change formatting. Review the result before submitting. Scanned pages may remain images; text recognition is not included yet.</p>
+    <p class="note">Best for simple, text-based PDFs. Complex formatting or graphics may be lost. Review the converted document.</p>
+    </div>
+<section id="tool-pack" class="card" aria-label="Images to PDF settings" hidden>
+      <div id="image-drop" class="drop">
+        <strong>Drop JPG or PNG images here</strong>
+        <p>Up to 50 images · 20 MB each · 75 MB total</p>
+        <button id="pack-browse" type="button">Browse Images</button>
+      </div>
+      <ol id="image-list" class="image-list" aria-label="Images in page order" hidden></ol>
+      <fieldset id="pack-options" class="options">
+        <legend>Page setup</legend>
+        <label>Page size
+          <select id="pack-size">
+            <option value="a4">A4</option>
+            <option value="letter">Letter</option>
+            <option value="fit">Fit Page to Image</option>
+          </select>
+        </label>
+        <label id="pack-orientation-label">Orientation
+          <select id="pack-orientation">
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </label>
+        <label>Margins
+          <select id="pack-margin">
+            <option value="standard">Standard (½ inch)</option>
+            <option value="none">No margins</option>
+          </select>
+        </label>
+        <p id="fit-note" class="option-note" hidden>Fit Page to Image uses the image’s physical-size metadata when reliable. Otherwise, it maps the original pixel dimensions at 150 DPI. Margins add to the page size.</p>
+      </fieldset>
+      <div class="detail">
+        <div class="detail-text">
+          <strong>Save PDF</strong>
+          <span id="pack-destination">No output location chosen</span>
+        </div>
+        <button id="pack-choose" type="button" disabled>Choose location</button>
+      </div>
+      <div class="actions">
+        <button id="pack-convert" class="primary" type="button" disabled>Convert</button>
+        <button id="pack-open" type="button" hidden>Open Output Folder</button>
+      </div>
+      <progress id="pack-progress" aria-label="Images to PDF progress" hidden></progress>
+      <p id="pack-status" class="tool-status" role="status">Add JPG or PNG images to get started.</p>
+    </section>
+
+    <section id="tool-pages" class="card" aria-label="PDF to images settings" hidden>
+      <div id="page-drop" class="drop">
+        <strong>Drop a PDF here</strong>
+        <p>One PDF at a time · Up to 25 MB</p>
+        <button id="pages-browse" type="button">Browse PDF</button>
+      </div>
+      <div class="detail">
+        <div class="detail-text">
+          <strong>Selected PDF</strong>
+          <span id="pages-input">No PDF selected</span>
+        </div>
+        <button id="pages-clear" type="button" disabled>Clear</button>
+      </div>
+      <fieldset id="pages-options" class="options">
+        <legend>Export settings</legend>
+        <label>Pages
+          <select id="pages-selection">
+            <option value="all">All pages</option>
+            <option value="range">Page range</option>
+          </select>
+        </label>
+        <label id="pages-range-label" hidden>Page range
+          <input id="pages-range" type="text" maxlength="2000" placeholder="1-3,5" spellcheck="false">
+        </label>
+        <label>Image format
+          <select id="pages-format">
+            <option value="png">PNG</option>
+            <option value="jpg">JPG</option>
+          </select>
+        </label>
+        <label>Resolution
+          <select id="pages-dpi">
+            <option value="150">150 DPI</option>
+            <option value="300">300 DPI</option>
+          </select>
+        </label>
+        <label id="pages-quality-label" hidden>JPG quality <output id="pages-quality-value" for="pages-quality">90%</output>
+          <input id="pages-quality" type="range" min="10" max="100" step="1" value="90">
+        </label>
+      </fieldset>
+      <div class="detail">
+        <div class="detail-text">
+          <strong>Output folder</strong>
+          <span id="pages-destination">No output folder chosen</span>
+        </div>
+        <button id="pages-choose" type="button" disabled>Choose folder</button>
+      </div>
+      <div class="actions">
+        <button id="pages-convert" class="primary" type="button" disabled>Export Images</button>
+        <button id="pages-open" type="button" hidden>Open Output Folder</button>
+      </div>
+      <progress id="pages-progress" aria-label="PDF page export progress" hidden></progress>
+      <p id="pages-status" class="tool-status" role="status">Choose a PDF to get started.</p>
+      <p id="pages-output" class="option-note" hidden></p>
+    </section>
+    <section id="tool-merge" class="card" aria-label="Merge PDFs settings" hidden></section>
+    <section id="tool-extract" class="card" aria-label="Split and extract PDF pages settings" hidden></section>
+    <section id="tool-rotate" class="card" aria-label="Rotate PDF pages settings" hidden></section>
+    <template id="organization-template">
+      <div class="drop" data-role="drop">
+        <strong data-role="drop-title"></strong>
+        <p data-role="drop-limit"></p>
+        <button data-role="browse" type="button"></button>
+      </div>
+      <ol data-role="files" class="pdf-list" aria-label="Selected PDFs in order" hidden></ol>
+      <fieldset data-role="options" class="options" hidden>
+        <legend>Page settings</legend>
+        <label data-role="mode-label" hidden>Mode
+          <select data-role="mode">
+            <option value="extract">Extract selected pages</option>
+            <option value="split">Split into individual pages</option>
+          </select>
+        </label>
+        <label data-role="scope-label" hidden>Pages
+          <select data-role="scope">
+            <option value="all">All pages</option>
+            <option value="range">Selected page range</option>
+          </select>
+        </label>
+        <label data-role="angle-label" hidden>Rotation
+          <select data-role="angle">
+            <option value="90">90° clockwise</option>
+            <option value="-90">90° counterclockwise</option>
+            <option value="180">180°</option>
+          </select>
+        </label>
+        <label data-role="range-label" hidden>Page range
+          <input data-role="range" type="text" maxlength="2000" placeholder="1-3,5,8-10" spellcheck="false">
+        </label>
+        <p data-role="selection-summary" class="option-note" aria-live="polite"></p>
+      </fieldset>
+      <p class="note">PDF changes can invalidate digital signatures. Keep your original files.</p>
+      <p data-role="feature-note" class="option-note" hidden></p>
+      <div class="actions">
+        <button data-role="preview" type="button" hidden>Preview rotation</button>
+        <button data-role="run" class="primary" type="button" disabled></button>
+        <button data-role="open" type="button" hidden>Open Output Folder</button>
+      </div>
+      <div data-role="previews" class="rotation-previews" hidden></div>
+      <progress data-role="progress" aria-label="PDF operation progress" hidden></progress>
+      <p data-role="status" class="tool-status" role="status"></p>
+      <p data-role="output" class="option-note" hidden></p>
+    </template>
+  </main>
+</body>
+</html>
