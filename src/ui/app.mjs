@@ -3,12 +3,14 @@ import { ConversionError, convertPdf } from '/conversion/pdf-to-word.mjs';
 import { initImageTools } from '/ui/image-tools.mjs';
 import { initOrganizationTools } from '/ui/pdf-organization.mjs';
 import { initTextTool } from '/ui/text-tool.mjs';
+import { initOfficeTool } from '/ui/office-tool.mjs';
 
 const tools = [...document.querySelectorAll('[data-tool]')];
 function lockToolSelector(busy) {
   for (const button of tools) button.disabled = busy;
 }
 const textTool = initTextTool(lockToolSelector);
+const officeTool = initOfficeTool(lockToolSelector);
 for (const button of tools) {
   button.onclick = async () => {
     if (button.getAttribute('aria-pressed') === 'true') return;
@@ -20,6 +22,7 @@ for (const button of tools) {
       document.getElementById('tool-' + tool.dataset.tool).hidden = !selected;
     }
     document.getElementById('tool-heading').textContent = button.textContent;
+    if (button.dataset.tool === 'office') void officeTool.activate();
   };
 }
 initImageTools(lockToolSelector);

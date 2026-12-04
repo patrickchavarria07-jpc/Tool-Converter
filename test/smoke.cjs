@@ -21,6 +21,7 @@ async function run(window, home, app) {
     await require('./image-smoke.cjs').runImageTools(window, home, waitFor);
     await require('./organization-smoke.cjs').runOrganization(window, home, waitFor);
     await require('./text-smoke.cjs').runTextTool(window, home, waitFor);
+    await require('./office-smoke.cjs').inspectOfficeTool(window, home, waitFor);
     await window.loadURL(home + 'test');
     assert.equal(await window.webContents.executeJavaScript(
       "fetch('https://example.invalid/').then(() => false, () => true)",

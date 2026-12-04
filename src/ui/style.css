@@ -77,3 +77,8 @@ progress { width: 100%; height: 12px; margin-top: 13px; }
 .text-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 #text-count { margin-left: auto; color: #45625b; }
 #text-file { margin: 0; }
+
+
+.tool-status[data-kind="warning"] { color: #7a4605; font-weight: 600; }
+.office-diagnostics { margin-top: 8px; }
+.office-diagnostics pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }

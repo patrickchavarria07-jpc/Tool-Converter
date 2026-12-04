@@ -6,6 +6,7 @@ const { scheme, origin, home, serveAssets } = require('./assets.cjs');
 const { registerImageJobs } = require('./image-jobs.cjs');
 const { registerOrganizationJobs } = require('./pdf-organization-jobs.cjs');
 const { registerTextJobs } = require('./text-document-jobs.cjs');
+const { registerOfficeJobs } = require('./office/jobs.cjs');
 
 const smoke = process.argv.includes('--smoke-test');
 if (smoke || process.env.LOCAL_CONVERTER_TEST_PROFILE === '1') {
@@ -156,6 +157,7 @@ endpoint('open-folder', 'Could not open the output folder.', async id => {
 const imageJobs = registerImageJobs(endpoint, () => window, checkIdle);
 registerOrganizationJobs(endpoint, () => window, checkIdle);
 const textJobs = registerTextJobs(endpoint, () => window, checkIdle, isAppSender);
+registerOfficeJobs(endpoint, () => window, checkIdle);
 
 async function start() {
   const local = session.fromPartition('local-converter');

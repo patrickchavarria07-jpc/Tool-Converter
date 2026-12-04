@@ -107,4 +107,4 @@ async function publishFile(destination, bytes, approved, checkOutput) {
   }
 }
 
-module.exports = { checkLocalPath, publishFile, readPdf, outputState, saveDocx, checkDocx, sameVersion, UserError, INPUT_LIMIT };
+module.exports = { checkLocalPath, publishFile, readPdf, outputState, saveDocx, checkDocx, sameFile, sameVersion, UserError, INPUT_LIMIT };

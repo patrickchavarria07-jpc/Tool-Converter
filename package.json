@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node scripts/run-electron.cjs",
-    "test": "node --test test/files.test.cjs test/image-limits.test.cjs test/organization.test.cjs test/text-document.test.cjs && node scripts/run-electron.cjs --smoke-test",
+    "test": "node --test test/files.test.cjs test/image-limits.test.cjs test/organization.test.cjs test/text-document.test.cjs test/office.test.cjs test/office-cleanup.test.cjs && node scripts/run-electron.cjs --smoke-test",
     "setup": "node node_modules/electron/install.js"
   },
   "dependencies": {

@@ -29,6 +29,7 @@ function serveAssets(session, smoke = false) {
     ['/ui/pdf-organization.mjs', 'src/ui/pdf-organization.mjs'],
     ['/conversion/rotation-preview.mjs', 'src/conversion/rotation-preview.mjs'],
     ['/ui/text-tool.mjs', 'src/ui/text-tool.mjs'],
+    ['/ui/office-tool.mjs', 'src/ui/office-tool.mjs'],
     ['/ui/image-tools.mjs', 'src/ui/image-tools.mjs'],
     ['/conversion/image-info.mjs', 'src/conversion/image-info.mjs'],
     ['/conversion/images-to-pdf.mjs', 'src/conversion/images-to-pdf.mjs'],

@@ -19,6 +19,7 @@
         <button type="button" data-tool="extract" aria-controls="tool-extract" aria-pressed="false">Split / Extract PDF</button>
         <button type="button" data-tool="rotate" aria-controls="tool-rotate" aria-pressed="false">Rotate PDF</button>
         <button type="button" data-tool="text" aria-controls="tool-text" aria-pressed="false">Text to Document</button>
+        <button type="button" data-tool="office" aria-controls="tool-office" aria-pressed="false">Office → PDF</button>
       </nav>
       <h1 id="tool-heading">PDF → Word</h1>
     </header>
@@ -271,6 +272,46 @@
       <progress id="text-progress" aria-label="Text export progress" hidden></progress>
       <p id="text-status" class="tool-status" role="status">Type or paste text, or load a TXT file up to 400 KB.</p>
       <p id="text-output" class="option-note" hidden></p>
+    </section>
+    <section id="tool-office" class="card" aria-label="Office to PDF settings" hidden>
+      <div id="office-drop" class="drop">
+        <strong>Drop a Word, Excel, or PowerPoint file here</strong>
+        <p>One .docx, .xlsx, or .pptx file · Up to 50 MB</p>
+        <button id="office-browse" type="button">Browse Office File</button>
+      </div>
+      <div class="detail">
+        <div class="detail-text">
+          <strong>Selected document</strong>
+          <span id="office-input">No document selected</span>
+        </div>
+        <button id="office-clear" type="button" disabled>Clear</button>
+      </div>
+      <fieldset id="office-options" class="options">
+        <legend>Conversion engine</legend>
+        <label>Engine
+          <select id="office-engine">
+            <option value="automatic">Automatic</option>
+            <option value="microsoft">Microsoft Office</option>
+            <option value="libreoffice">LibreOffice</option>
+          </select>
+        </label>
+        <button id="office-locate" type="button">Locate LibreOffice</button>
+        <p id="office-availability" class="option-note" aria-live="polite"></p>
+      </fieldset>
+      <p id="office-excel-note" class="option-note" hidden>Exports worksheets using their existing page setup and print areas. Check the PDF for cut-off columns or unexpected page breaks.</p>
+      <p class="option-note">Installed fonts and the selected engine can change the layout. Legacy and macro-enabled files are unsupported.</p>
+      <div class="actions">
+        <button id="office-convert" class="primary" type="button" disabled>Convert</button>
+        <button id="office-retry" type="button" hidden></button>
+        <button id="office-open" type="button" hidden>Open Output Folder</button>
+      </div>
+      <progress id="office-progress" aria-label="Office export progress" hidden></progress>
+      <p id="office-status" class="tool-status" role="status">Choose a document to get started.</p>
+      <p id="office-output" class="option-note" hidden></p>
+      <details id="office-diagnostics" class="office-diagnostics" hidden>
+        <summary>Office diagnostics</summary>
+        <pre id="office-diagnostic-text"></pre>
+      </details>
     </section>
   </main>
 </body>

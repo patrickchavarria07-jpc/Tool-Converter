@@ -87,6 +87,27 @@ TXT loading supports UTF-8 with or without a BOM, plus UTF-16 little- and big-en
 Both formats use Noto Sans Regular. PDF embeds the font using the small fontkit adapter required by pdf-lib. Word references the family name and may substitute another font if Noto Sans is absent. For the closest appearance, install the included TTF in Windows before opening the DOCX. Noto Sans primarily covers Latin, Greek, Cyrillic, and common symbols. If an export lists unsupported code points, remove or replace those characters, then export again. [Noto Sans font and SIL Open Font License](assets/fonts/OFL-NotoSans.txt) · [pdf-lib custom-font support](https://github.com/Hopding/pdf-lib#embed-font-and-measure-text)
 
 
+## Office → PDF
+
+Select **Office → PDF** and load one **Word `.docx`**, **Excel `.xlsx`**, or **PowerPoint `.pptx`** file. Choose an engine and select **Convert**. The Windows save dialog lets you choose the PDF filename. After success, use **Open Output Folder**.
+
+| Engine | What it needs |
+| --- | --- |
+| Automatic | Prefers the installed Microsoft application for the selected file. Otherwise, it uses installed LibreOffice. |
+| Microsoft Office | A registered, activated Windows desktop installation of the relevant Word, Excel, or PowerPoint application. Each is detected separately. Open the relevant app yourself once to finish any setup, then close it before converting. |
+| LibreOffice | An installed Windows version that supports headless PDF export and JSON filter options. If detection fails, use **Locate LibreOffice** to choose `soffice.exe` or `soffice.com` in its `program` folder. |
+
+When the selected engine fails, the app reports the error. For eligible engine failures, **Retry with** offers the other installed engine as a separate choice. A blocked or restricted document needs a trusted, authorized copy. If neither engine is available, the other tools still work.
+
+Word exports the document. PowerPoint exports slides. Excel exports visible worksheets using the workbook’s existing page setup and print areas. Check the PDF for cut-off columns or unexpected page breaks. Fonts and engine choice can affect page breaks, wrapping, and appearance. Legacy and macro-enabled formats are unsupported.
+
+The app uses local document export APIs. Microsoft Office automation can display a window or a first-run prompt. It refuses to start when the relevant Microsoft application is already running or the session cannot be verified. PowerPoint uses a single instance, so the app closes only the presentation it opened and releases its automation reference. After a timeout, save any open work and close the relevant Office application before retrying. LibreOffice runs in a private, temporary profile and process group for each export.
+
+The app blocks internet-zone files and rejects common active or externally linked Office content before opening a file. It disables macros and external-link updates where supported and respects Protected View and existing Office restrictions. These checks cannot guarantee that the installed suite or an add-in never accesses the network. Disconnect the network for documents that must stay offline. For a Protected View or password error, use an unlocked, trusted, authorized copy without changing Office security policies. [Microsoft automation session behavior](https://learn.microsoft.com/en-us/previous-versions/office/troubleshoot/office-developer/use-visual-c-automate-run-program-instance) · [LibreOffice PDF export parameters](https://help.libreoffice.org/latest/en-US/text/shared/guide/pdf_params.html)
+
+Exports time out after two minutes. A job may briefly keep its temporary folder locked if its engine is still active. The app reports the folder path when cleanup fails. The input limit is 50 MB, the expanded Office package limit is 250 MB, and the output limit is 100 MB and 500 pages.
+
+
 ## 4. Test safely with the sample files
 
 Run `npm test` for the automated file-safety and Electron conversion tests. The tests use synthetic PDFs, verify editable text, media and table markup inside the DOCX, and exercise errors and repeated conversions. The tests also check image ordering, output PDF sizes and pixels, transparency, orientation, DPI, ranges, safety limits, and partial page exports. The PDF organization tests verify order, page sizes, relative rotation, preserved content streams, extractable text, collisions, and partial splits. Text tests also cover encoding, editable DOCX, embedded PDF fonts, text extraction, wrapping, pagination, unsaved-text prompts, and safe file replacement. The UI automation uses simulated responses from the Windows dialogs and Explorer. The checks inspect the output file structure. Visual accuracy requires opening the DOCX in Word.
@@ -128,7 +149,39 @@ To recreate the included sample PDFs, run `node test/fixtures.cjs` and `node tes
 - **Offline and regression.** After setup, close the app, turn off Wi-Fi, and unplug Ethernet if connected. Relaunch and export both formats. In the same window, try PDF → Word, Images → PDF, PDF → Images, merge, extract/split, and rotate with the existing samples. Reconnect when finished.
 
 
+### If Office export reports a close or cleanup problem
+
+Open **Office diagnostics** under the Office → PDF result. It shows the engine and application, whether opening, export, validation, and publication completed, and which operation failed. When available, it includes the exception type, HRESULT, and helper stack lines. It excludes document contents, raw engine output, and source and output paths.
+
+If a validated PDF was saved and the conversion document could not close, use **Open Output Folder** for the PDF. If the conversion document is still open in Office, close only that document without saving changes.
+
+To report the issue, save your work and close the relevant Office application, restart the converter, choose **Microsoft Office** explicitly, and retry. Send the status line and the text inside **Office diagnostics**. If possible, retry the included `office-document.docx` sample and say whether it gives the same result. The following command runs the same export and cleanup flow on the generated Word sample and prints the diagnostic summary.
+
+```powershell
+node test/office-integration.cjs microsoft docx
+```
+
+
+### Manual Windows checklist for Office export
+
+- **Microsoft Office.** Close Word, Excel, and PowerPoint after saving your work. Use the explicit Microsoft Office engine with `office-document.docx`, `office-visible-worksheets.xlsx`, and `office-slides.pptx` from `test/fixtures`. Word and PowerPoint should each produce one page. Excel should produce two pages from its two visible worksheets and omit the hidden worksheet.
+- **LibreOffice.** Use the same three files with the explicit LibreOffice engine. If detection fails, locate the installed executable. Repeat with a separate LibreOffice window open and check that its unrelated document remains open.
+- **Both engines or neither.** With both installed, check that Automatic uses the relevant Microsoft application and that each explicit choice works. If conversion fails, try the offered explicit retry and compare layouts. On a machine with neither suite, check that Office conversion is disabled and the existing tools remain available.
+- **Files and safety.** Rename copies using Unicode and spaces, such as `Résumé 学校.docx`. Confirm that declining replacement keeps the existing PDF and accepting replacement saves a readable PDF. Verify the source remains unchanged. Try a corrupt, encrypted, or Windows-blocked copy and look for an actionable error.
+- **Existing Microsoft session and timeouts.** Leave an unrelated document open in the relevant Microsoft application. Try a conversion and confirm that the app refuses and the unrelated document stays open. For an engine hang, let the timeout expire and check that Convert becomes available again. Review any reported temporary folder after closing the engine.
+- **Offline and regression.** Disconnect Wi-Fi and Ethernet, then export each format with the intended installed engine. Also exercise PDF → Word, both image tools, the PDF organization tools, and Text to Document. Reconnect when finished.
+
+The automated suite uses mocked process responses for engine selection, argument passing, and timeout behavior. It also exercises the real Windows package preflight without opening Office. To run the separate integration check on an installed suite, use one of these commands after saving and closing relevant Microsoft Office windows.
+
+```powershell
+node test/office-integration.cjs microsoft
+node test/office-integration.cjs libreoffice
+```
+
+
 ## Known limitations
+
+- The LibreOffice path requires an installed desktop suite with headless PDF export and JSON filter support. A workbook with visible chart sheets requires the Microsoft Excel engine. Documents using embedded objects, external data connections, unsupported active content, or trusted-origin restrictions may need an authorized clean copy.
 
 - Text to Document uses one Noto Sans font. Many scripts and emoji fall outside its coverage. Word substitutes the font when necessary, and Word and PDF may wrap or paginate differently.
 
